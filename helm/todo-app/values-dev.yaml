@@ -4,7 +4,7 @@ app:
   environment: dev
 
 image:
-  tag: "latest"
+  tag: "864d05cc6e9ab5235026cefe5a965d91a93e476c"
 
 ingress:
   enabled: true
