@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: todo-test
+  namespace: argocd
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/itsrashidmuhammed/todo-app.git
+    targetRevision: main
+    path: helm/todo-app
+    helm:
+      valueFiles:
+        - values-test.yaml
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: todo-test
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

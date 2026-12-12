@@ -1,0 +1,12 @@
+replicaCount: 1
+
+app:
+  environment: dev
+
+image:
+  tag: "latest"
+
+ingress:
+  enabled: true
+  className: nginx
+  host: dev.todo

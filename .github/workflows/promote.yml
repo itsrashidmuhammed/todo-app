@@ -1,0 +1,47 @@
+name: Promote Todo Application
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment to deploy
+        required: true
+        type: choice
+        options:
+          - test
+          - prod
+      image_tag:
+        description: Existing GHCR image SHA tag
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate image tag
+        run: |
+          if [[ ! "${{ inputs.image_tag }}" =~ ^[a-f0-9]{40}$ ]]; then
+            echo "Invalid image SHA"
+            exit 1
+          fi
+
+      - name: Update environment values
+        run: |
+          sed -i "s/tag: .*/tag: \"${{ inputs.image_tag }}\"/" \
+          helm/todo-app/values-${{ inputs.environment }}.yaml
+
+      - name: Commit promotion
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add helm/todo-app/values-${{ inputs.environment }}.yaml
+          git commit -m "Promote ${{ inputs.image_tag }} to ${{ inputs.environment }}"
+          git push
